@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - RAG Fácil{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-semibold text-white">Seus RAGs</h1>
+    <a href="{{ url_for('main.create_rag') }}" 
+       class="btn-primary text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center">
+        <i class="fas fa-plus mr-2"></i> Novo RAG
+    </a>
+</div>
+
+{% if rags %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for rag in rags %}
+    <div class="bg-dark-light border border-dark-lighter rounded-lg p-4 card-hover transition duration-200">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-3">
+                <div class="bg-primary/20 w-10 h-10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-layer-group text-primary"></i>
+                </div>
+                <h3 class="font-medium text-white">{{ rag.name }}</h3>
+            </div>
+            <div class="flex items-center space-x-1">
+                <button onclick="copyToClipboard(getCurlCommand('{{ rag.id }}'))" 
+                        class="text-gray-500 hover:text-primary p-1.5 rounded transition" title="Copiar CURL">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <button onclick="confirmDelete('{{ rag.id }}', '{{ rag.name }}')" 
+                        class="text-gray-500 hover:text-red-500 p-1.5 rounded transition" title="Excluir">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="flex items-center justify-between text-xs text-gray-500 mb-3">
+            <span><i class="fas fa-file-alt mr-1"></i> {{ rag.documents|length }} doc(s)</span>
+            <span>{{ rag.created_at.strftime('%d/%m/%Y') }}</span>
+        </div>
+        
+        <a href="{{ url_for('main.manage_rag', rag_id=rag.id) }}" 
+           class="block w-full text-center bg-dark-lighter hover:bg-primary/20 text-gray-300 hover:text-primary py-2 rounded-lg text-sm transition">
+            Gerenciar <i class="fas fa-arrow-right ml-1"></i>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-dark-light border border-dark-lighter rounded-lg p-10 text-center">
+    <div class="bg-primary/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fas fa-folder-open text-primary text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-medium text-white mb-2">Nenhum RAG criado</h3>
+    <p class="text-gray-500 text-sm mb-5">Crie seu primeiro banco de dados RAG</p>
+    <a href="{{ url_for('main.create_rag') }}" 
+       class="inline-flex items-center btn-primary text-white px-5 py-2 rounded-lg text-sm font-medium transition">
+        <i class="fas fa-plus mr-2"></i> Criar RAG
+    </a>
+</div>
+{% endif %}
+
+<div id="deleteModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50">
+    <div class="bg-dark-light border border-dark-lighter rounded-lg p-5 max-w-sm w-full mx-4">
+        <h3 class="text-lg font-medium text-white mb-3">Excluir RAG</h3>
+        <p class="text-gray-400 text-sm mb-5">Excluir "<span id="deleteRagName" class="text-white"></span>"? Esta ação não pode ser desfeita.</p>
+        <div class="flex space-x-3">
+            <button onclick="closeDeleteModal()" 
+                    class="flex-1 bg-dark-lighter text-gray-300 py-2 rounded-lg hover:bg-dark-lighter/80 text-sm transition">
+                Cancelar
+            </button>
+            <button onclick="deleteRag()" 
+                    class="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 text-sm transition">
+                Excluir
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const apiKey = '{{ api_key }}';
+    let deleteRagId = null;
+    
+    function getCurlCommand(ragId) {
+        const baseUrl = window.location.origin;
+        return `curl -X POST "${baseUrl}/api/rag/${ragId}/query" \\
+  -H "Content-Type: application/json" \\
+  -H "X-API-Key: ${apiKey}" \\
+  -d '{"query": "sua pergunta aqui", "top_k": 5}'`;
+    }
+    
+    function confirmDelete(ragId, ragName) {
+        deleteRagId = ragId;
+        document.getElementById('deleteRagName').textContent = ragName;
+        document.getElementById('deleteModal').classList.remove('hidden');
+        document.getElementById('deleteModal').classList.add('flex');
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+        document.getElementById('deleteModal').classList.remove('flex');
+        deleteRagId = null;
+    }
+    
+    function deleteRag() {
+        if (!deleteRagId) return;
+        
+        fetch(`/rag/${deleteRagId}/delete`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.reload();
+            } else {
+                showToast(data.error, 'error');
+            }
+        })
+        .catch(() => showToast('Erro ao excluir RAG', 'error'));
+        
+        closeDeleteModal();
+    }
+</script>
+{% endblock %}

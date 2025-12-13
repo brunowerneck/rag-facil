@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RAG Fácil{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        'primary-dark': '#2563EB',
+                        dark: '#0F172A',
+                        'dark-light': '#1E293B',
+                        'dark-lighter': '#334155'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .btn-primary {
+            background: #3B82F6;
+        }
+        .btn-primary:hover {
+            background: #2563EB;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-dark min-h-screen text-gray-100">
+    {% if session.get('authenticated') %}
+    <nav class="bg-dark-light border-b border-dark-lighter">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-14">
+                <div class="flex items-center">
+                    <a href="{{ url_for('main.dashboard') }}" class="flex items-center">
+                        <i class="fas fa-database text-primary text-xl mr-2"></i>
+                        <span class="text-white text-lg font-semibold">RAG Fácil</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <a href="{{ url_for('main.dashboard') }}" class="text-gray-300 hover:text-white hover:bg-dark-lighter px-3 py-2 rounded-md text-sm transition">
+                        <i class="fas fa-home mr-1"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('main.settings') }}" class="text-gray-300 hover:text-white hover:bg-dark-lighter px-3 py-2 rounded-md text-sm transition">
+                        <i class="fas fa-cog mr-1"></i> Configurações
+                    </a>
+                    <a href="{{ url_for('main.logout') }}" class="text-gray-400 hover:text-red-400 hover:bg-dark-lighter px-3 py-2 rounded-md text-sm transition">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <div id="toast" class="fixed bottom-4 right-4 hidden">
+        <div class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+    
+    <script>
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastDiv = toast.querySelector('div');
+            
+            toastMessage.textContent = message;
+            toastDiv.className = type === 'success' 
+                ? 'bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center'
+                : 'bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center';
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('CURL copiado para a área de transferência!');
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
