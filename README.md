@@ -41,7 +41,7 @@ OPENAI_API_KEY=sk-sua-chave-openai
 docker-compose up -d
 ```
 
-5. Acesse http://localhost:5000
+5. Acesse http://localhost:5001
 
 ## Instalação Manual
 
@@ -75,7 +75,7 @@ python run.py
 ### Consultar RAG
 
 ```bash
-curl -X POST "http://localhost:5000/api/rag/{RAG_ID}/query" \
+curl -X POST "http://localhost:5001/api/rag/{RAG_ID}/query" \
   -H "Content-Type: application/json" \
   -H "X-API-Key: sua-chave-api" \
   -d '{"query": "sua pergunta aqui", "top_k": 5}'
@@ -102,7 +102,7 @@ curl -X POST "http://localhost:5000/api/rag/{RAG_ID}/query" \
 ### Listar RAGs
 
 ```bash
-curl -X GET "http://localhost:5000/api/rags" \
+curl -X GET "http://localhost:5001/api/rags" \
   -H "X-API-Key: sua-chave-api"
 ```
 
@@ -111,7 +111,7 @@ curl -X GET "http://localhost:5000/api/rags" \
 1. No N8N, adicione um nó **HTTP Request**
 2. Configure:
    - **Method**: POST
-   - **URL**: `http://seu-servidor:5000/api/rag/{RAG_ID}/query`
+   - **URL**: `http://seu-servidor:5001/api/rag/{RAG_ID}/query`
    - **Headers**: 
      - `Content-Type`: `application/json`
      - `X-API-Key`: `sua-chave-api`
